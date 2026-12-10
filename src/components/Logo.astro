@@ -1,0 +1,11 @@
+---
+// His logo mark (navy femur + sand tibia), redrawn from his business card for the preview.
+// Replace with his original file for the full site.
+interface Props { class?: string; light?: boolean }
+const { class: cls, light = false } = Astro.props;
+---
+<svg class={cls} viewBox="0 0 64 120" width="15" height="28" style="height:1.75rem;width:auto;display:block" aria-hidden="true">
+  <path fill={light ? "#ffffff" : "#1e284b"} d="M45 2 L52 4 L38 56 C43 63 42 74 35 80 C29 85 21 84 18 79 C15 84 9 83 8 77 C7 69 13 63 22 61 C27 60 31 55 33 49 Z" />
+  <path fill={light ? "#1e284b" : "#f2f0eb"} d="M47 9 L49 10 L37 52 L35.5 51.5 Z" opacity=".9" />
+  <path fill="#b5a88e" d="M9 86 C16 90 28 90 35 85 C37 91 34 97 31 101 L30 118 L22 118 L21 102 C15 98 10 93 9 86 Z" />
+</svg>

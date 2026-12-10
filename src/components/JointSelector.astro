@@ -1,0 +1,188 @@
+---
+// "Où avez-vous mal ?" — line-drawn figure whose joints are real buttons.
+// Treatments come from the doctor's med.tn profile (grouped by joint; to confirm with him).
+import { site, intlPhone, waLink } from "../lib/site";
+
+const joints = [
+  {
+    id: "genou", name: "Genou", x: 144, y: 318,
+    items: ["Arthroscopie du genou", "Blessures du sport", "Prothèse articulaire", "Infiltration intra-articulaire"],
+    note: "Diplôme inter-universitaire en chirurgie du genou, faculté de médecine de Marseille.",
+  },
+  {
+    id: "epaule", name: "Épaule", x: 163, y: 90,
+    items: ["Arthroscopie de l’épaule", "Prothèse articulaire", "Infiltration péri-tendineuse"],
+    note: "Diplôme inter-universitaire en chirurgie de l’épaule et du coude, université Paris-Créteil.",
+  },
+  {
+    id: "coude", name: "Coude", x: 179, y: 160,
+    items: ["Chirurgie du coude", "Infiltration péri-tendineuse", "Attelle ou manchette plâtrée"],
+    note: "Diplôme inter-universitaire en chirurgie de l’épaule et du coude, université Paris-Créteil.",
+  },
+  {
+    id: "rachis", name: "Dos", x: 120, y: 160,
+    items: ["Chirurgie du rachis", "Avis chirurgical sur vos imageries"],
+    note: "Le rachis fait partie des chirurgies pratiquées au cabinet.",
+  },
+  {
+    id: "main", name: "Main", x: 187, y: 232,
+    items: ["Chirurgie de la main", "Kystes synoviaux", "Attelles du pouce et des doigts"],
+    note: "Ablation de kystes synoviaux et de lipomes.",
+  },
+  {
+    id: "pied", name: "Pied", x: 146, y: 408,
+    items: ["Correction de l’hallux valgus", "Botte plâtrée, attelle jambière"],
+    note: "Hallux valgus : la déformation de la base du gros orteil.",
+  },
+] as const;
+
+const tel = `tel:${intlPhone(site.phone)}`;
+---
+
+<section id="ou-avez-vous-mal" class="plate" aria-labelledby="joints-title">
+  <div class="wrap plate-grid">
+    <div class="intro">
+      <p class="label plate-label">Orientation</p>
+      <h2 id="joints-title" data-reveal="up">Où avez-vous <em>mal</em>&#8239;?</h2>
+      <p class="lede">Choisissez la zone. Vous verrez ce que le Dr Elleuch prend en charge et comment le consulter.</p>
+
+      <div class="chips" role="group" aria-label="Zones du corps">
+        {joints.map((j, i) => (
+          <button type="button" class="chip" data-joint={j.id} aria-pressed={i === 0 ? "true" : "false"} aria-controls={`panel-${j.id}`}>
+            {j.name}
+          </button>
+        ))}
+        <button type="button" class="chip chip-urgent" data-joint="urgence" aria-pressed="false" aria-controls="panel-urgence">
+          Fracture, entorse
+        </button>
+      </div>
+    </div>
+
+    <div class="figure" aria-hidden="true">
+      <svg viewBox="0 0 240 440" class="body">
+        <g class="bones">
+          <circle cx="120" cy="38" r="22" />
+          <path d="M120 60 V78 M78 88 H162 M120 78 V222 M96 226 H144" />
+          <path d="M163 90 L179 160 L187 228 M77 90 L61 160 L53 228" />
+          <path d="M100 228 L96 318 L94 404 L76 420 M140 228 L144 318 L146 404 L164 420" />
+          <path class="ticks" d="M114 100 H126 M114 120 H126 M114 140 H126 M114 180 H126 M114 200 H126" />
+        </g>
+        <g class="dots">
+          {[[77,90],[61,160],[53,228],[96,318],[94,404],[100,228],[140,228]].map(([x,y]) => <circle cx={x} cy={y} r="3.5" />)}
+        </g>
+        {joints.map((j, i) => (
+          <g class:list={["joint", { on: i === 0 }]} data-ring={j.id}>
+            <circle class="dot" cx={j.x} cy={j.y} r="5" />
+            <circle class="pulse" cx={j.x} cy={j.y} r="17" />
+            <circle class="ring" cx={j.x} cy={j.y} r="17" pathLength="100" />
+            <line class="leader" x1={j.x + 18} y1={j.y} x2="232" y2={j.y} />
+          </g>
+        ))}
+      </svg>
+      {joints.map((j) => (
+        <button type="button" class="hit" data-joint={j.id} tabindex="-1"
+          style={`left:${(j.x / 240) * 100}%;top:${(j.y / 440) * 100}%`}>
+          <span class="sr-only">{j.name}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="panels" aria-live="polite">
+      {joints.map((j, i) => (
+        <article id={`panel-${j.id}`} class="panel" hidden={i !== 0}>
+          <p class="label plate-label">Zone · {j.name}</p>
+          <h3>{j.name}</h3>
+          <ul>{j.items.map((it) => <li>{it}</li>)}</ul>
+          <p class="note">{j.note}</p>
+          <div class="actions">
+            <a class="btn btn-sand" href={tel}>Appeler le cabinet <span class="arr" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost-light" target="_blank" rel="noopener"
+              href={waLink(site.whatsapp, `Bonjour Docteur, je souhaite un rendez-vous (douleur : ${j.name.toLowerCase()}).`)}>WhatsApp</a>
+          </div>
+        </article>
+      ))}
+      <article id="panel-urgence" class="panel" hidden>
+        <p class="label plate-label">Traumatologie</p>
+        <h3>Fracture, entorse, luxation</h3>
+        <ul>
+          <li>Réduction d’une fracture ou d’une luxation</li>
+          <li>Plâtres et attelles</li>
+          <li>Ruptures et hernies musculaires</li>
+        </ul>
+        <p class="note">Services de garde 24 h/24 et 7 j/7 indiqués sur son profil med.tn. Appelez avant de vous déplacer.</p>
+        <div class="actions">
+          <a class="btn btn-sand" href={tel}>Appeler maintenant <span class="arr" aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.getElementById("ou-avez-vous-mal")!;
+  const chips = [...root.querySelectorAll<HTMLButtonElement>(".chip")];
+  const select = (id: string, focus = false) => {
+    chips.forEach((b) => { const on = b.dataset.joint === id; b.setAttribute("aria-pressed", String(on)); if (on && focus) b.focus(); });
+    root.querySelectorAll<HTMLElement>(".panel").forEach((p) => {
+      const on = p.id === `panel-${id}`;
+      if (on) { p.hidden = false; p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); } else p.hidden = true;
+    });
+    root.querySelectorAll<SVGGElement>(".joint").forEach((g) => g.classList.toggle("on", g.dataset.ring === id));
+    document.dispatchEvent(new CustomEvent("joint:select", { detail: id }));
+  };
+  root.querySelectorAll<HTMLButtonElement>("[data-joint]").forEach((b) => b.addEventListener("click", () => select(b.dataset.joint!)));
+  chips.forEach((b, i) => b.addEventListener("keydown", (e) => {
+    const k = e.key; if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(k)) return;
+    e.preventDefault(); const n = chips[(i + (k === "ArrowRight" || k === "ArrowDown" ? 1 : chips.length - 1)) % chips.length];
+    select(n.dataset.joint!, true);
+  }));
+</script>
+
+<style>
+  .plate { position: relative; background: var(--color-deep); color: #e8e6e0; padding-block: clamp(4.5rem, 10vw, 8rem); overflow: hidden; }
+  .plate::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(rgb(181 168 142 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(181 168 142 / .07) 1px, transparent 1px);
+    background-size: 44px 44px; mask-image: radial-gradient(ellipse 60% 70% at 50% 50%, #000 30%, transparent 75%); }
+  .plate-label { color: var(--color-sand); }
+  .plate-grid { position: relative; display: grid; gap: 2.5rem; }
+  @media (min-width: 60rem) {
+    .plate-grid { grid-template-columns: 1fr minmax(16rem, 21rem) 1fr; align-items: center; gap: 3.5rem; }
+    .intro { grid-column: 1; } .figure { grid-column: 2; grid-row: 1 / span 2; max-width: 19rem; } .panels { grid-column: 3; }
+  }
+  h2 { font-size: clamp(2.6rem, 6vw, 4.4rem); margin-top: .9rem; color: #fbfaf7; }
+  h2 em { color: var(--color-sand-light); }
+  .lede { margin-top: 1.1rem; max-width: 34ch; color: #b9bccb; }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2rem; }
+  .chip { font-family: var(--font-mono); font-size: .875rem; padding: .6rem 1.05rem; min-height: 2.75rem; border: 1px solid rgb(255 255 255 / .16); border-radius: 999px; color: #d9d8e0; cursor: pointer; transition: border-color .25s, color .25s, background-color .25s, transform .2s; }
+  .chip:hover { border-color: var(--color-sand); color: #fff; }
+  .chip:active { transform: scale(.97); }
+  .chip[aria-pressed="true"] { background: var(--color-sand); border-color: var(--color-sand); color: var(--color-deep); }
+  .chip-urgent { border-style: dashed; }
+
+  .figure { position: relative; max-width: min(14rem, 62vw); margin-inline: auto; width: 100%; }
+  .body { width: 100%; height: auto; overflow: visible; }
+  .bones { fill: none; stroke: #6b7391; stroke-width: 1.4; stroke-linecap: round; }
+  .ticks { stroke: #343c5c; }
+  .dots circle { fill: #343c5c; }
+  .joint .dot { fill: #8a91ab; transition: fill .25s, r .25s; }
+  .joint .ring { fill: none; stroke: var(--color-sand); stroke-width: 2; stroke-dasharray: 100; stroke-dashoffset: 100; transform-box: fill-box; transform-origin: center; transform: rotate(-90deg); }
+  .joint .leader { stroke: var(--color-sand); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0; transition: opacity .3s .3s; }
+  .joint.on .dot { fill: var(--color-sand-light); }
+  .joint.on .ring { stroke-dashoffset: 0; transition: stroke-dashoffset .6s var(--ease-out-expo); }
+  .joint.on .leader { opacity: .8; }
+  .joint.on .pulse { animation: pulse 2.4s var(--ease-out-expo) infinite; }
+  .pulse { fill: none; stroke: var(--color-sand); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  @keyframes pulse { 0% { opacity: .55; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.9); } }
+  .hit { position: absolute; width: 2.75rem; height: 2.75rem; transform: translate(-50%, -50%); border-radius: 50%; cursor: pointer; transition: background-color .2s; }
+  .hit:hover { background: rgb(181 168 142 / .16); }
+
+  .panel { border-top: 1px solid rgb(255 255 255 / .14); padding-top: 1.4rem; }
+  .panel.enter { animation: panelIn .55s var(--ease-out-expo); }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .panel h3 { font-size: clamp(2.2rem, 4vw, 3rem); margin-top: .5rem; color: #fbfaf7; }
+  .panel ul { margin-top: 1.2rem; display: grid; gap: .6rem; }
+  .panel li { padding-inline-start: 1.5rem; position: relative; color: #e4e3ea; }
+  .panel li::before { content: ""; position: absolute; inset-inline-start: 0; top: .66em; width: .8rem; height: 1px; background: var(--color-sand); }
+  .note { margin-top: 1.2rem; font-size: .9375rem; color: #9fa4b8; max-width: 40ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.7rem; }
+</style>
