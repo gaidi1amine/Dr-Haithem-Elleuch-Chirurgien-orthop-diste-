@@ -118,24 +118,26 @@ const tel = `tel:${intlPhone(site.phone)}`;
   </div>
 </section>
 
-<script>
-  const root = document.getElementById("ou-avez-vous-mal")!;
-  const chips = [...root.querySelectorAll<HTMLButtonElement>(".chip")];
-  const select = (id: string, focus = false) => {
+<script is:inline>
+  (() => {
+  const root = document.getElementById("ou-avez-vous-mal");
+  const chips = [...root.querySelectorAll(".chip")];
+  const select = (id, focus = false) => {
     chips.forEach((b) => { const on = b.dataset.joint === id; b.setAttribute("aria-pressed", String(on)); if (on && focus) b.focus(); });
-    root.querySelectorAll<HTMLElement>(".panel").forEach((p) => {
+    root.querySelectorAll(".panel").forEach((p) => {
       const on = p.id === `panel-${id}`;
       if (on) { p.hidden = false; p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); } else p.hidden = true;
     });
-    root.querySelectorAll<SVGGElement>(".joint").forEach((g) => g.classList.toggle("on", g.dataset.ring === id));
+    root.querySelectorAll(".joint").forEach((g) => g.classList.toggle("on", g.dataset.ring === id));
     document.dispatchEvent(new CustomEvent("joint:select", { detail: id }));
   };
-  root.querySelectorAll<HTMLButtonElement>("[data-joint]").forEach((b) => b.addEventListener("click", () => select(b.dataset.joint!)));
+  root.querySelectorAll("[data-joint]").forEach((b) => b.addEventListener("click", () => select(b.dataset.joint)));
   chips.forEach((b, i) => b.addEventListener("keydown", (e) => {
     const k = e.key; if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(k)) return;
     e.preventDefault(); const n = chips[(i + (k === "ArrowRight" || k === "ArrowDown" ? 1 : chips.length - 1)) % chips.length];
-    select(n.dataset.joint!, true);
+    select(n.dataset.joint, true);
   }));
+  })();
 </script>
 
 <style>

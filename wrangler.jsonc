@@ -1,0 +1,7 @@
+{
+  "name": "dr-haithem-elleuch-chirurgien-orthop-diste",
+  "compatibility_date": "2026-12-01",
+  // Static Astro site: build first, then serve dist/ as static assets.
+  "build": { "command": "npm run build" },
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}

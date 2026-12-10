@@ -248,11 +248,11 @@ const zones = ["Genou", "Épaule", "Coude", "Dos", "Main", "Pied", "Fracture, en
   </nav>
 </Base>
 
-<script>
-  import { site, waLink } from "../lib/site";
+<script is:inline define:vars={{ waNumber: intlPhone(site.whatsapp).slice(1) }}>
+  const waLink = (t) => `https://wa.me/${waNumber}?text=${encodeURIComponent(t)}`;
 
   // Header: transparent over the navy hero, solid once scrolled.
-  const top = document.querySelector<HTMLElement>("[data-top]")!;
+  const top = document.querySelector("[data-top]");
   const onScroll = () => top.classList.toggle("scrolled", window.scrollY > 40);
   onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
 
@@ -271,26 +271,26 @@ const zones = ["Genou", "Épaule", "Coude", "Dos", "Main", "Pied", "Fracture, en
   const txt = document.querySelector("[data-open-text]");
   if (txt) txt.textContent = open ? `Ouvert maintenant · jusqu’à ${close / 60} h` : "Fermé maintenant · garde sur appel";
   document.querySelectorAll("[data-open-dot], [data-open-text]").forEach((el) => el.classList.add(open ? "is-open" : "is-closed"));
-  document.querySelectorAll<HTMLElement>("tr[data-day]").forEach((tr) => {
-    const d = tr.dataset.day!; const today = d === "1-5" ? day >= 1 && day <= 5 : +d === day;
+  document.querySelectorAll("tr[data-day]").forEach((tr) => {
+    const d = tr.dataset.day; const today = d === "1-5" ? day >= 1 && day <= 5 : +d === day;
     if (today) tr.classList.add("today");
   });
 
   // Request form → prefilled WhatsApp message.
-  const zoneOf: Record<string, string> = { genou: "Genou", epaule: "Épaule", coude: "Coude", rachis: "Dos", main: "Main", pied: "Pied", urgence: "Fracture, entorse" };
-  const form = document.querySelector<HTMLFormElement>("[data-req]")!;
-  const zone = form.querySelector<HTMLSelectElement>("#f-zone")!;
-  document.addEventListener("joint:select", (e) => { const v = zoneOf[(e as CustomEvent).detail]; if (v) zone.value = v; });
+  const zoneOf = { genou: "Genou", epaule: "Épaule", coude: "Coude", rachis: "Dos", main: "Main", pied: "Pied", urgence: "Fracture, entorse" };
+  const form = document.querySelector("[data-req]");
+  const zone = form.querySelector("#f-zone");
+  document.addEventListener("joint:select", (e) => { const v = zoneOf[e.detail]; if (v) zone.value = v; });
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const name = form.querySelector<HTMLInputElement>("#f-name")!;
-    const err = form.querySelector<HTMLElement>("#f-name-err")!;
+    const name = form.querySelector("#f-name");
+    const err = form.querySelector("#f-name-err");
     if (!name.value.trim()) { err.hidden = false; name.setAttribute("aria-invalid", "true"); name.setAttribute("aria-describedby", "f-name-err"); name.focus(); return; }
     err.hidden = true; name.removeAttribute("aria-invalid");
     const f = new FormData(form);
     const msg = [`Bonjour Docteur, je souhaite un rendez-vous.`, `Nom : ${f.get("name")}`, `Zone : ${f.get("zone")}`, `Moment préféré : ${f.get("when")}`, f.get("msg") ? `Message : ${f.get("msg")}` : ""].filter(Boolean).join("\n");
-    window.open(waLink(site.whatsapp, msg), "_blank", "noopener");
-    form.querySelector<HTMLElement>("[data-req-ok]")!.hidden = false;
+    window.open(waLink(msg), "_blank", "noopener");
+    form.querySelector("[data-req-ok]").hidden = false;
   });
 </script>
 
